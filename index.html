@@ -1,0 +1,2059 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Google Ads Audit Dashboard</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121826'/%3E%3Cpath d='M8 22 15 8h4l5 14h-4l-1-3h-6l-1.4 3H8Zm6.2-6h3.8l-1.7-5.2L14.2 16Z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-strong: #ffffff;
+  --ink: #121826;
+  --muted: #667085;
+  --faint: #8a94a6;
+  --line: rgba(18, 24, 38, 0.1);
+  --blue: #1473e6;
+  --green: #17a36b;
+  --amber: #b87503;
+  --red: #d64545;
+  --shadow: 0 24px 60px rgba(32, 41, 66, 0.12);
+  --radius: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 18% 0%, rgba(20, 115, 230, 0.08), transparent 32rem),
+    linear-gradient(180deg, #fbfcfe 0%, var(--bg) 42%, #eef2f7 100%);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+table {
+  font: inherit;
+}
+
+.shell {
+  min-height: 100vh;
+}
+
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 26px 18px;
+  border-right: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.64);
+  backdrop-filter: blur(28px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  margin-bottom: 38px;
+  font-size: 16px;
+  font-weight: 720;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: conic-gradient(from 210deg, #121826, #1473e6, #17a36b, #121826);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.rail nav {
+  display: grid;
+  gap: 8px;
+}
+
+.rail a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.rail a svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.rail a:hover,
+.rail a.is-active {
+  color: var(--ink);
+  background: rgba(18, 24, 38, 0.06);
+}
+
+.rail-note {
+  position: absolute;
+  right: 18px;
+  bottom: 24px;
+  left: 18px;
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.rail-note span,
+.rail-note strong {
+  display: block;
+}
+
+.rail-note span {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 640;
+}
+
+.rail-note strong {
+  font-size: 15px;
+}
+
+main {
+  width: min(1240px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 38px 34px 56px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 22px;
+}
+
+.meta,
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 720;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  max-width: 800px;
+  font-size: 46px;
+  line-height: 1.02;
+  font-weight: 760;
+}
+
+h2 {
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 720;
+}
+
+.summary-copy {
+  max-width: 820px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.date-card,
+.kpi,
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(24px);
+}
+
+.date-card {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+}
+
+.date-card span,
+.kpi span,
+.date-card small,
+.kpi small {
+  color: var(--muted);
+}
+
+.date-card span,
+.kpi span {
+  font-size: 12px;
+  font-weight: 720;
+  text-transform: uppercase;
+}
+
+.date-card strong {
+  font-size: 21px;
+}
+
+.date-card small,
+.kpi small {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.kpi {
+  min-height: 142px;
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  padding: 18px;
+}
+
+.kpi strong {
+  font-size: 31px;
+  line-height: 1;
+}
+
+.kpi-dark {
+  color: #ffffff;
+  background: linear-gradient(145deg, #101725, #283246);
+}
+
+.kpi-dark span,
+.kpi-dark small {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.warning strong {
+  color: var(--red);
+}
+
+.grid-main,
+.split,
+.report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.75fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.report-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  align-items: stretch;
+  margin-bottom: 14px;
+  background:
+    linear-gradient(135deg, rgba(18, 24, 38, 0.96), rgba(35, 48, 70, 0.92)),
+    var(--surface);
+  color: #ffffff;
+}
+
+.report-hero .eyebrow,
+.report-hero p,
+.report-verdict span,
+.report-verdict small {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.report-copy {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+}
+
+.report-copy h2 {
+  max-width: 860px;
+  font-size: 28px;
+  line-height: 1.14;
+}
+
+.report-copy p,
+.report-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.report-hero .report-copy p {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.report-verdict {
+  display: grid;
+  align-content: space-between;
+  gap: 16px;
+  min-height: 178px;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.report-verdict span {
+  font-size: 12px;
+  font-weight: 720;
+  text-transform: uppercase;
+}
+
+.report-verdict strong {
+  font-size: 24px;
+  line-height: 1.08;
+}
+
+.report-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.report-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.risk-card {
+  border-color: rgba(214, 69, 69, 0.3);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 247, 247, 0.82));
+}
+
+.panel {
+  padding: 18px;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 44px;
+  margin-bottom: 16px;
+}
+
+.section-context {
+  max-width: 760px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.segmented {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(18, 24, 38, 0.04);
+}
+
+.segmented button {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 680;
+}
+
+.segmented button.is-active {
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(32, 41, 66, 0.12);
+}
+
+.trend-chart {
+  height: 318px;
+  min-height: 318px;
+}
+
+.trend-chart svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.axis-label {
+  fill: var(--faint);
+  font-size: 11px;
+}
+
+.diagnosis-list,
+.criteria-list,
+.validation-list {
+  display: grid;
+  gap: 10px;
+}
+
+.diagnosis-item,
+.criteria-item,
+.validation-item {
+  display: grid;
+  gap: 5px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+.diagnosis-item:first-child,
+.criteria-item:first-child,
+.validation-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.diagnosis-item strong,
+.criteria-item strong,
+.validation-item strong {
+  font-size: 14px;
+}
+
+.diagnosis-item p,
+.criteria-item p,
+.validation-item p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.bar-list {
+  display: grid;
+  gap: 14px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.bar-row header {
+  min-width: 0;
+}
+
+.bar-row strong,
+.bar-row small {
+  display: block;
+}
+
+.bar-row strong {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-row small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.bar-value {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 720;
+}
+
+.bar-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(18, 24, 38, 0.08);
+}
+
+.bar-fill {
+  width: var(--value);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), #5ac8fa);
+}
+
+.compact .bar-track {
+  height: 7px;
+}
+
+.table-panel {
+  margin-bottom: 14px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.58);
+}
+
+table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 13px;
+}
+
+th {
+  color: var(--muted);
+  background: rgba(18, 24, 38, 0.035);
+  font-size: 12px;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+td.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.tag-red {
+  color: #9b2424;
+  background: rgba(214, 69, 69, 0.12);
+}
+
+.tag-amber {
+  color: #8a5700;
+  background: rgba(184, 117, 3, 0.14);
+}
+
+.tag-green {
+  color: #0b754a;
+  background: rgba(23, 163, 107, 0.12);
+}
+
+.validation-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.validation-item p {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 980px) {
+  .shell {
+    display: block;
+  }
+
+  main {
+    width: 100%;
+    padding: 24px 14px 42px;
+  }
+
+  .hero,
+  .grid-main,
+  .split,
+  .report-grid,
+  .report-hero,
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 36px;
+  }
+
+  .panel-head {
+    display: grid;
+  }
+}
+
+@media (max-width: 560px) {
+  h1 {
+    font-size: 31px;
+  }
+
+  .summary-copy {
+    font-size: 15px;
+  }
+
+  .segmented {
+    width: 100%;
+    grid-auto-flow: row;
+  }
+
+  .segmented button {
+    width: 100%;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <main>
+        <section class="hero" id="overview">
+          <div>
+            <p class="meta">Google Ads account <span id="accountId"></span></p>
+            <h1>Investment quality dashboard</h1>
+            <p class="summary-copy" id="summaryCopy"></p>
+          </div>
+          <div class="date-card">
+            <span>Date range</span>
+            <strong id="dateRange"></strong>
+          </div>
+        </section>
+
+        <section class="kpis" aria-label="Core advertising metrics">
+          <article class="kpi kpi-dark">
+            <span>Investment</span>
+            <strong id="investment"></strong>
+            <small>CSV reconciled with live overview</small>
+          </article>
+          <article class="kpi">
+            <span>Conversions</span>
+            <strong id="conversions"></strong>
+            <small id="conversionNote"></small>
+          </article>
+          <article class="kpi">
+            <span>Cost per conversion</span>
+            <strong id="cpa"></strong>
+            <small>Blended CPA across campaigns</small>
+          </article>
+          <article class="kpi warning">
+            <span>Waste signals</span>
+            <strong id="wasteSignals"></strong>
+            <small>Search terms with no displayed conversions</small>
+          </article>
+        </section>
+
+        <section class="report-hero panel" id="report">
+          <div class="report-copy">
+            <span class="eyebrow">Executive report</span>
+            <h2>Spend was efficient on paper, but the targeting system needs tighter controls before scaling.</h2>
+            <p id="reportLead"></p>
+          </div>
+          <div class="report-verdict">
+            <span>Decision</span>
+            <strong>Scale only after fixes</strong>
+            <small>Query control, lead quality tracking, and mobile readiness are required before increasing budget.</small>
+          </div>
+        </section>
+
+        <section class="report-grid" aria-label="Audit report highlights">
+          <article class="panel report-card">
+            <span class="eyebrow">Investment verdict</span>
+            <h2>What happened</h2>
+            <p id="investmentVerdict"></p>
+          </article>
+          <article class="panel report-card risk-card">
+            <span class="eyebrow">Mobile targeting</span>
+            <h2>Avoid mobile users for now</h2>
+            <p id="mobileVerdict"></p>
+          </article>
+          <article class="panel report-card">
+            <span class="eyebrow">Next budget rule</span>
+            <h2>Rebuild before spend</h2>
+            <p>Run search campaigns with phrase/exact intent groups, weekly negatives, and qualified lead tracking. Keep broad match and Performance Max capped until downstream lead quality is proven.</p>
+          </article>
+        </section>
+
+        <section class="grid-main">
+          <article class="panel chart-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Time series</span>
+                <h2>Spend and conversion momentum</h2>
+              </div>
+              <div class="segmented" role="tablist" aria-label="Chart metric">
+                <button class="is-active" data-chart-mode="cost" type="button">Spend</button>
+                <button data-chart-mode="conversions" type="button">Conversions</button>
+              </div>
+            </div>
+            <div id="trendChart" class="trend-chart" aria-label="Weekly trend chart"></div>
+          </article>
+
+          <article class="panel diagnosis">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Diagnosis</span>
+                <h2>What went wrong before</h2>
+              </div>
+            </div>
+            <div id="diagnosisList" class="diagnosis-list"></div>
+          </article>
+        </section>
+
+        <section class="split" id="waste">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Campaign mix</span>
+                <h2>Where the money went</h2>
+              </div>
+            </div>
+            <div id="campaignBars" class="bar-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Device mix</span>
+                <h2>Spend by device</h2>
+              </div>
+            </div>
+            <div id="deviceBars" class="bar-list compact"></div>
+          </article>
+        </section>
+
+        <section class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">Search terms</span>
+              <h2>Queries that need tighter control</h2>
+              <p class="section-context">
+                Search terms are the real phrases people typed before seeing or clicking the ads. When these
+                phrases are too broad, competitor-led, or unrelated to buyer intent, the account spends money on
+                traffic that is unlikely to become qualified leads. Tightening this list with negative keywords,
+                better match types, and cleaner campaign themes protects budget and improves lead quality.
+              </p>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Search filter">
+              <button class="is-active" data-search-filter="all" type="button">All</button>
+              <button data-search-filter="competitor" type="button">Competitor-like</button>
+              <button data-search-filter="waste" type="button">No conversions</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Search</th>
+                  <th>Cost</th>
+                  <th>Clicks</th>
+                  <th>Impressions</th>
+                  <th>Signal</th>
+                </tr>
+              </thead>
+              <tbody id="searchRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="split criteria-section" id="criteria">
+          <article class="panel criteria-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Criteria</span>
+                <h2>What to consider before investing again</h2>
+              </div>
+            </div>
+            <div id="criteriaList" class="criteria-list"></div>
+          </article>
+
+          <article class="panel validation-panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Validation</span>
+                <h2>CSV checks</h2>
+              </div>
+            </div>
+            <div id="validationList" class="validation-list"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+    <script>
+const AUDIT_DATA = {
+  "source": {
+    "providedZip": "/Users/satyyy/Documents/Overview_cards_csv(2026-05-19_02_30_47).zip",
+    "liveExportZip": "/Users/satyyy/Downloads/Overview_cards_csv(2026-05-19_02_46_33).zip",
+    "csvFileCount": 15,
+    "freshExportMatchesProvided": true,
+    "dateRange": "Jan 1-Apr 30, 2026",
+    "comparisonRange": "Sep 3-Dec 31, 2025",
+    "account": "190-382-6374"
+  },
+  "summary": {
+    "investment": 104463.35,
+    "clicks": 48834,
+    "conversions": 3247,
+    "cpa": 32.17,
+    "optimizationScore": 95.2,
+    "zeroConversionCampaignCost": 780.19,
+    "zeroConversionSearchCost": 18095.04,
+    "competitorSearchCost": 9782.83,
+    "duplicateKeywordCost": 31193.77,
+    "mobileCost": 71937.42,
+    "mobileClicks": 46226,
+    "mobileConversions": 2518.42,
+    "mobileCpa": 28.56,
+    "mobileSpendShare": 68.9,
+    "campaignCostShareTopTwo": 81
+  },
+  "validation": [
+    {
+      "label": "CSV bundle",
+      "status": "Passed",
+      "detail": "15 expected overview CSV files were present."
+    },
+    {
+      "label": "Fresh export match",
+      "status": "Passed",
+      "detail": "The provided export matched the Chrome-downloaded live export."
+    },
+    {
+      "label": "Spend reconciliation",
+      "status": "Passed",
+      "detail": "Campaign spend 104463.35 vs time-series spend 104463.36."
+    },
+    {
+      "label": "Device/network reconciliation",
+      "status": "Passed",
+      "detail": "Device 104463.35 and network 104463.34 reconcile to campaign spend."
+    },
+    {
+      "label": "Live overview alignment",
+      "status": "Passed",
+      "detail": "Chrome overview rounded values showed ₹104K spend, 48.8K clicks, 3.25K conversions, and ₹32.17 CPA."
+    }
+  ],
+  "campaigns": [
+    {
+      "name": "Performance Max-1",
+      "status": "Paused",
+      "cost": 43467.19,
+      "conversions": 2091.71,
+      "cpa": 20.78,
+      "share": 41.6
+    },
+    {
+      "name": "Website traffic-Search- India",
+      "status": "Paused",
+      "cost": 41099.81,
+      "conversions": 734.29,
+      "cpa": 55.97,
+      "share": 39.3
+    },
+    {
+      "name": "Website traffic-Search- 01",
+      "status": "Paused",
+      "cost": 11338.91,
+      "conversions": 363,
+      "cpa": 31.24,
+      "share": 10.9
+    },
+    {
+      "name": "Chrome extension",
+      "status": "Paused",
+      "cost": 7777.25,
+      "conversions": 58,
+      "cpa": 134.09,
+      "share": 7.4
+    },
+    {
+      "name": "Video views - 2026-03-23",
+      "status": "Paused",
+      "cost": 457.63,
+      "conversions": 0,
+      "cpa": 0,
+      "share": 0.4
+    },
+    {
+      "name": "Video views - 2026-03-24 #4",
+      "status": "Paused",
+      "cost": 322.56,
+      "conversions": 0,
+      "cpa": 0,
+      "share": 0.3
+    },
+    {
+      "name": "B2B_LeadGen_HRAgent_SA_KE_Search",
+      "status": "Enabled",
+      "cost": 0,
+      "conversions": 0,
+      "cpa": 0,
+      "share": 0
+    }
+  ],
+  "timeSeries": [
+    {
+      "week": "Dec 29, 2025",
+      "clicks": 0,
+      "conversions": 0,
+      "cpa": 0,
+      "cost": 0
+    },
+    {
+      "week": "Jan 5, 2026",
+      "clicks": 0,
+      "conversions": 0,
+      "cpa": 0,
+      "cost": 0
+    },
+    {
+      "week": "Jan 12, 2026",
+      "clicks": 0,
+      "conversions": 0,
+      "cpa": 0,
+      "cost": 0
+    },
+    {
+      "week": "Jan 19, 2026",
+      "clicks": 220,
+      "conversions": 0,
+      "cpa": 0,
+      "cost": 2111.7
+    },
+    {
+      "week": "Jan 26, 2026",
+      "clicks": 143,
+      "conversions": 0,
+      "cpa": 0,
+      "cost": 2304.41
+    },
+    {
+      "week": "Feb 2, 2026",
+      "clicks": 169,
+      "conversions": 67,
+      "cpa": 53.7,
+      "cost": 3598
+    },
+    {
+      "week": "Feb 9, 2026",
+      "clicks": 692,
+      "conversions": 286,
+      "cpa": 58.98,
+      "cost": 16869
+    },
+    {
+      "week": "Feb 16, 2026",
+      "clicks": 713,
+      "conversions": 263.5,
+      "cpa": 45.25,
+      "cost": 11922.79
+    },
+    {
+      "week": "Feb 23, 2026",
+      "clicks": 295,
+      "conversions": 100.3,
+      "cpa": 36.42,
+      "cost": 3652.57
+    },
+    {
+      "week": "Mar 2, 2026",
+      "clicks": 182,
+      "conversions": 73.47,
+      "cpa": 28.37,
+      "cost": 2084.62
+    },
+    {
+      "week": "Mar 9, 2026",
+      "clicks": 477,
+      "conversions": 153.28,
+      "cpa": 44.77,
+      "cost": 6861.95
+    },
+    {
+      "week": "Mar 16, 2026",
+      "clicks": 613,
+      "conversions": 88.98,
+      "cpa": 60.65,
+      "cost": 5396.59
+    },
+    {
+      "week": "Mar 23, 2026",
+      "clicks": 9452,
+      "conversions": 492.47,
+      "cpa": 30.84,
+      "cost": 15189.1
+    },
+    {
+      "week": "Mar 30, 2026",
+      "clicks": 17678,
+      "conversions": 851.02,
+      "cpa": 20.07,
+      "cost": 17077.22
+    },
+    {
+      "week": "Apr 6, 2026",
+      "clicks": 15168,
+      "conversions": 655.98,
+      "cpa": 21.94,
+      "cost": 14392.63
+    },
+    {
+      "week": "Apr 13, 2026",
+      "clicks": 2991,
+      "conversions": 212,
+      "cpa": 14.02,
+      "cost": 2971.31
+    },
+    {
+      "week": "Apr 20, 2026",
+      "clicks": 24,
+      "conversions": 1,
+      "cpa": 16.67,
+      "cost": 16.67
+    },
+    {
+      "week": "Apr 27, 2026",
+      "clicks": 17,
+      "conversions": 2,
+      "cpa": 7.4,
+      "cost": 14.8
+    }
+  ],
+  "devices": [
+    {
+      "device": "Computers",
+      "cost": 30621.5,
+      "clicks": 1895,
+      "conversions": 662.58,
+      "cpa": 46.22,
+      "share": 29.3
+    },
+    {
+      "device": "Mobile phones",
+      "cost": 71937.42,
+      "clicks": 46226,
+      "conversions": 2518.42,
+      "cpa": 28.56,
+      "share": 68.9
+    },
+    {
+      "device": "Tablets",
+      "cost": 1595.38,
+      "clicks": 711,
+      "conversions": 66,
+      "cpa": 24.17,
+      "share": 1.5
+    },
+    {
+      "device": "TV screens",
+      "cost": 309.05,
+      "clicks": 2,
+      "conversions": 0,
+      "cpa": 0,
+      "share": 0.3
+    }
+  ],
+  "networks": [
+    {
+      "network": "Google search",
+      "cost": 57544.4,
+      "clicks": 3588,
+      "avgCpc": 16.04,
+      "share": 55.1
+    },
+    {
+      "network": "Search partners",
+      "cost": 1071.7,
+      "clicks": 281,
+      "avgCpc": 3.81,
+      "share": 1
+    },
+    {
+      "network": "Display network",
+      "cost": 1709.6,
+      "clicks": 1088,
+      "avgCpc": 1.57,
+      "share": 1.6
+    },
+    {
+      "network": "Cross-network",
+      "cost": 43467.19,
+      "clicks": 43859,
+      "avgCpc": 0.99,
+      "share": 41.6
+    },
+    {
+      "network": "YouTube",
+      "cost": 670.45,
+      "clicks": 18,
+      "avgCpc": 37.25,
+      "share": 0.6
+    }
+  ],
+  "keywords": [
+    {
+      "keyword": "ai workflow automation",
+      "cost": 5047.49,
+      "clicks": 253,
+      "ctr": 4.16,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai meeting notes",
+      "cost": 5026.02,
+      "clicks": 336,
+      "ctr": 7.64,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai productivity tool",
+      "cost": 4225.64,
+      "clicks": 213,
+      "ctr": 11.22,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai productivity automation",
+      "cost": 2892.86,
+      "clicks": 76,
+      "ctr": 9.78,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai agents",
+      "cost": 2545.52,
+      "clicks": 174,
+      "ctr": 7,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai productivity tool",
+      "cost": 2142.32,
+      "clicks": 156,
+      "ctr": 7.22,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai for researchers",
+      "cost": 1946.84,
+      "clicks": 101,
+      "ctr": 8.89,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai for researchers",
+      "cost": 1871.12,
+      "clicks": 143,
+      "ctr": 9.33,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "meeting management software",
+      "cost": 1535.17,
+      "clicks": 116,
+      "ctr": 5.89,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai content creation suite",
+      "cost": 1523.26,
+      "clicks": 121,
+      "ctr": 11.22,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "all in one ai tool",
+      "cost": 1479.76,
+      "clicks": 59,
+      "ctr": 8.19,
+      "matchType": "Broad match"
+    },
+    {
+      "keyword": "ai social media content generator",
+      "cost": 1441.91,
+      "clicks": 70,
+      "ctr": 8.2,
+      "matchType": "Broad match"
+    }
+  ],
+  "duplicateKeywords": [
+    {
+      "keyword": "ai meeting notes",
+      "count": 4,
+      "cost": 8187.01,
+      "clicks": 599,
+      "avgCtr": 6.74
+    },
+    {
+      "keyword": "ai productivity tool",
+      "count": 2,
+      "cost": 6367.96,
+      "clicks": 369,
+      "avgCtr": 9.22
+    },
+    {
+      "keyword": "ai workflow automation",
+      "count": 2,
+      "cost": 5389.86,
+      "clicks": 280,
+      "avgCtr": 5.06
+    },
+    {
+      "keyword": "ai for researchers",
+      "count": 2,
+      "cost": 3817.96,
+      "clicks": 244,
+      "avgCtr": 9.11
+    },
+    {
+      "keyword": "ai agents",
+      "count": 2,
+      "cost": 2694.18,
+      "clicks": 187,
+      "avgCtr": 9.11
+    },
+    {
+      "keyword": "workflow",
+      "count": 2,
+      "cost": 2084.91,
+      "clicks": 145,
+      "avgCtr": 9.24
+    },
+    {
+      "keyword": "ai software for business",
+      "count": 2,
+      "cost": 938.02,
+      "clicks": 61,
+      "avgCtr": 4.86
+    },
+    {
+      "keyword": "ai automation platform",
+      "count": 2,
+      "cost": 915.74,
+      "clicks": 55,
+      "avgCtr": 5.72
+    },
+    {
+      "keyword": "ai meeting assistant",
+      "count": 2,
+      "cost": 798.13,
+      "clicks": 76,
+      "avgCtr": 9.45
+    }
+  ],
+  "searches": [
+    {
+      "search": "skywork ai",
+      "cost": 1852.56,
+      "clicks": 118,
+      "impressions": 3831,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "blackbox ai",
+      "cost": 487.25,
+      "clicks": 21,
+      "impressions": 1274,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "ai",
+      "cost": 1301.63,
+      "clicks": 78,
+      "impressions": 873,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "notion ai",
+      "cost": 197.56,
+      "clicks": 17,
+      "impressions": 813,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "otter ai",
+      "cost": 484.99,
+      "clicks": 38,
+      "impressions": 803,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "flow ai",
+      "cost": 1045.3,
+      "clicks": 50,
+      "impressions": 690,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "black box ai",
+      "cost": 122.4,
+      "clicks": 9,
+      "impressions": 562,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "workflow",
+      "cost": 690.94,
+      "clicks": 66,
+      "impressions": 544,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "tome ai",
+      "cost": 659.69,
+      "clicks": 49,
+      "impressions": 512,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "recon ai",
+      "cost": 481.62,
+      "clicks": 27,
+      "impressions": 419,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "gamma ai",
+      "cost": 148.6,
+      "clicks": 13,
+      "impressions": 320,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "research ai",
+      "cost": 415.99,
+      "clicks": 26,
+      "impressions": 292,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "sky work ai",
+      "cost": 349.46,
+      "clicks": 13,
+      "impressions": 278,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "notta ai",
+      "cost": 207.52,
+      "clicks": 14,
+      "impressions": 264,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "meeting ai",
+      "cost": 321.37,
+      "clicks": 25,
+      "impressions": 249,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "opus pro agent",
+      "cost": 377.04,
+      "clicks": 24,
+      "impressions": 245,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "karax ai",
+      "cost": 120.49,
+      "clicks": 80,
+      "impressions": 190,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "licrown ai",
+      "cost": 260.84,
+      "clicks": 17,
+      "impressions": 172,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "ai note taker",
+      "cost": 277.46,
+      "clicks": 20,
+      "impressions": 165,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "agnes ai",
+      "cost": 107.17,
+      "clicks": 7,
+      "impressions": 154,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "reconai",
+      "cost": 67.26,
+      "clicks": 8,
+      "impressions": 152,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "ai tools",
+      "cost": 256.45,
+      "clicks": 14,
+      "impressions": 144,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "braintext ai",
+      "cost": 56.31,
+      "clicks": 3,
+      "impressions": 143,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "grexa ai",
+      "cost": 69.51,
+      "clicks": 2,
+      "impressions": 141,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "turboscribe",
+      "cost": 60.97,
+      "clicks": 3,
+      "impressions": 133,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "gamma app",
+      "cost": 45.75,
+      "clicks": 5,
+      "impressions": 129,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "codeflying",
+      "cost": 1610.36,
+      "clicks": 29,
+      "impressions": 125,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "notegpt",
+      "cost": 16.95,
+      "clicks": 2,
+      "impressions": 119,
+      "conversions": 0,
+      "competitorLike": true
+    },
+    {
+      "search": "ppt maker ai",
+      "cost": 351.02,
+      "clicks": 21,
+      "impressions": 119,
+      "conversions": 0,
+      "competitorLike": false
+    },
+    {
+      "search": "research maker",
+      "cost": 186.49,
+      "clicks": 14,
+      "impressions": 119,
+      "conversions": 0,
+      "competitorLike": false
+    }
+  ],
+  "words": [
+    {
+      "word": "ai",
+      "cost": 14238.58,
+      "clicks": 932,
+      "impressions": 16038,
+      "conversions": 0,
+      "topQueries": "(skywork ai, blackbox ai, ai)"
+    },
+    {
+      "word": "skywork",
+      "cost": 1943.34,
+      "clicks": 124,
+      "impressions": 3920,
+      "conversions": 0,
+      "topQueries": "(skywork ai, skywork your ai workspace)"
+    },
+    {
+      "word": "blackbox",
+      "cost": 487.25,
+      "clicks": 21,
+      "impressions": 1274,
+      "conversions": 0,
+      "topQueries": "(blackbox ai)"
+    },
+    {
+      "word": "otter",
+      "cost": 512.75,
+      "clicks": 40,
+      "impressions": 863,
+      "conversions": 0,
+      "topQueries": "(otter ai, otter)"
+    },
+    {
+      "word": "notion",
+      "cost": 197.56,
+      "clicks": 17,
+      "impressions": 853,
+      "conversions": 0,
+      "topQueries": "(notion ai, notion)"
+    },
+    {
+      "word": "flow ai",
+      "cost": 1095.71,
+      "clicks": 53,
+      "impressions": 749,
+      "conversions": 0,
+      "topQueries": "(flow ai, google flow ai)"
+    },
+    {
+      "word": "maker",
+      "cost": 1623.96,
+      "clicks": 104,
+      "impressions": 749,
+      "conversions": 0,
+      "topQueries": "(ppt maker ai, research maker, ai presentation maker)"
+    },
+    {
+      "word": "research",
+      "cost": 1315.7,
+      "clicks": 86,
+      "impressions": 696,
+      "conversions": 0,
+      "topQueries": "(research ai, research maker, ai for research)"
+    },
+    {
+      "word": "tome",
+      "cost": 850.82,
+      "clicks": 65,
+      "impressions": 681,
+      "conversions": 0,
+      "topQueries": "(tome ai, beta tome app, tome)"
+    },
+    {
+      "word": "box",
+      "cost": 122.4,
+      "clicks": 9,
+      "impressions": 562,
+      "conversions": 0,
+      "topQueries": "(black box ai)"
+    },
+    {
+      "word": "black",
+      "cost": 122.4,
+      "clicks": 9,
+      "impressions": 562,
+      "conversions": 0,
+      "topQueries": "(black box ai)"
+    },
+    {
+      "word": "workflow",
+      "cost": 690.94,
+      "clicks": 66,
+      "impressions": 544,
+      "conversions": 0,
+      "topQueries": "(workflow)"
+    },
+    {
+      "word": "gamma",
+      "cost": 194.36,
+      "clicks": 18,
+      "impressions": 449,
+      "conversions": 0,
+      "topQueries": "(gamma ai, gamma app)"
+    },
+    {
+      "word": "recon",
+      "cost": 481.62,
+      "clicks": 27,
+      "impressions": 419,
+      "conversions": 0,
+      "topQueries": "(recon ai)"
+    },
+    {
+      "word": "ai tools",
+      "cost": 685.55,
+      "clicks": 37,
+      "impressions": 303,
+      "conversions": 0,
+      "topQueries": "(ai tools, ai tools like chatgpt, research ai tools)"
+    },
+    {
+      "word": "agent",
+      "cost": 419.58,
+      "clicks": 26,
+      "impressions": 290,
+      "conversions": 0,
+      "topQueries": "(opus pro agent, ai agent)"
+    },
+    {
+      "word": "meeting",
+      "cost": 353.02,
+      "clicks": 27,
+      "impressions": 290,
+      "conversions": 0,
+      "topQueries": "(meeting ai, meeting notes ai)"
+    },
+    {
+      "word": "notes",
+      "cost": 286.38,
+      "clicks": 20,
+      "impressions": 285,
+      "conversions": 0,
+      "topQueries": "(ai notes maker, notes ai, notes maker ai)"
+    },
+    {
+      "word": "sky",
+      "cost": 349.46,
+      "clicks": 13,
+      "impressions": 278,
+      "conversions": 0,
+      "topQueries": "(sky work ai)"
+    },
+    {
+      "word": "work",
+      "cost": 349.46,
+      "clicks": 13,
+      "impressions": 278,
+      "conversions": 0,
+      "topQueries": "(sky work ai)"
+    }
+  ],
+  "days": [
+    {
+      "day": "Sunday",
+      "impressions": 37908
+    },
+    {
+      "day": "Monday",
+      "impressions": 116886
+    },
+    {
+      "day": "Tuesday",
+      "impressions": 46790
+    },
+    {
+      "day": "Wednesday",
+      "impressions": 43500
+    },
+    {
+      "day": "Thursday",
+      "impressions": 48797
+    },
+    {
+      "day": "Friday",
+      "impressions": 39905
+    },
+    {
+      "day": "Saturday",
+      "impressions": 55370
+    }
+  ],
+  "biggestChanges": [
+    {
+      "campaign": "Performance Max-1",
+      "adGroup": "",
+      "cost": 43467.19,
+      "clicks": 43859,
+      "interactions": 45162
+    },
+    {
+      "campaign": "Website traffic-Search- India",
+      "adGroup": "karax ai",
+      "cost": 31458.13,
+      "clicks": 1762,
+      "interactions": 1762
+    },
+    {
+      "campaign": "Website traffic-Search- 01",
+      "adGroup": "karax ai",
+      "cost": 11328.5,
+      "clicks": 959,
+      "interactions": 959
+    },
+    {
+      "campaign": "Website traffic-Search- India",
+      "adGroup": "Meetings",
+      "cost": 9641.68,
+      "clicks": 752,
+      "interactions": 752
+    },
+    {
+      "campaign": "Chrome extension",
+      "adGroup": "",
+      "cost": 7777.25,
+      "clicks": 1472,
+      "interactions": 1472
+    }
+  ],
+  "criteria": [
+    {
+      "name": "Intent fit",
+      "target": "Search terms should map to buyer/workflow pain, not competitor curiosity or broad AI browsing.",
+      "current": "High spend appeared on competitor/generic searches with 0 displayed conversions."
+    },
+    {
+      "name": "Conversion quality",
+      "target": "Track qualified leads, meetings booked, pipeline, and paid conversions separately from raw leads.",
+      "current": "Lead funnel shows 3,248 raw leads but no qualified or converted lead stages."
+    },
+    {
+      "name": "CPA discipline",
+      "target": "Set campaign-level CPA guardrails and reallocate budget toward sub-₹35 CPA segments.",
+      "current": "Chrome Extension ran at ₹134.09 CPA while Performance Max ran at ₹20.78."
+    },
+    {
+      "name": "Query control",
+      "target": "Use phrase/exact match for proven terms and maintain negative lists weekly.",
+      "current": "Top keyword rows are broad match, with duplicate keywords and loose query expansion."
+    },
+    {
+      "name": "Budget concentration",
+      "target": "No more than 60-65% of spend should sit in two campaigns unless quality is proven.",
+      "current": "Top two campaigns consumed 80.9% of spend."
+    },
+    {
+      "name": "Mobile readiness",
+      "target": "Avoid or heavily reduce mobile targeting until the website experience is fast, responsive, and conversion-ready on mobile.",
+      "current": "Mobile phones consumed 68.9% of spend, but the site is not yet optimal for mobile users."
+    }
+  ]
+};
+window.AUDIT_DATA = AUDIT_DATA;
+
+    </script>
+    <script>
+const data = window.AUDIT_DATA;
+
+const formatINR = (value, options = {}) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: options.compact ? 1 : 2,
+    notation: options.compact ? "compact" : "standard",
+  }).format(value);
+
+const formatNumber = (value) => new Intl.NumberFormat("en-IN").format(value);
+
+const formatCompactINR = (value) => {
+  if (Math.abs(value) >= 100000) return `₹${(value / 100000).toFixed(2)}L`;
+  if (Math.abs(value) >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
+  return formatINR(value);
+};
+
+const byId = (id) => document.getElementById(id);
+
+function hydrateSummary() {
+  byId("accountId").textContent = data.source.account;
+  byId("dateRange").textContent = data.source.dateRange;
+  byId("investment").textContent = formatCompactINR(data.summary.investment);
+  byId("conversions").textContent = formatNumber(data.summary.conversions);
+  byId("cpa").textContent = formatINR(data.summary.cpa);
+  byId("wasteSignals").textContent = formatCompactINR(data.summary.zeroConversionSearchCost);
+  byId("conversionNote").textContent = `${formatNumber(data.summary.clicks)} clicks were bought`;
+  byId("summaryCopy").textContent =
+    `Validated spend was ${formatINR(data.summary.investment)}. The account produced ${formatNumber(
+      data.summary.conversions,
+    )} conversions at ${formatINR(data.summary.cpa)} CPA, but broad-match expansion, weak query control, and a non-optimized mobile website created avoidable risk.`;
+  byId("reportLead").textContent =
+    `This is both a dashboard and a management report: the CSVs validate the spend, while the report sections explain what to change before the next campaign. The biggest immediate action is to reduce mobile exposure until the website is fixed for mobile conversion.`;
+  byId("investmentVerdict").textContent =
+    `${formatINR(data.summary.investment)} was invested over ${data.source.dateRange}. Performance Max and Search created volume, but ${formatINR(
+      data.summary.zeroConversionSearchCost,
+    )} in displayed search-term spend had 0 conversions and duplicate broad-match themes consumed ${formatINR(
+      data.summary.duplicateKeywordCost,
+    )}.`;
+  byId("mobileVerdict").textContent =
+    `Mobile phones took ${data.summary.mobileSpendShare}% of spend (${formatINR(
+      data.summary.mobileCost,
+    )}) and ${formatNumber(
+      data.summary.mobileClicks,
+    )} clicks. Since the website is not yet mobile-optimized, mobile targeting should be excluded or heavily reduced until the mobile landing page is fast, readable, and conversion-ready.`;
+  const sourceState = byId("sourceState");
+  if (sourceState) {
+    sourceState.textContent = data.source.freshExportMatchesProvided
+      ? "CSV matched live"
+      : "CSV needs review";
+  }
+}
+
+function renderTrend(mode = "cost") {
+  const rows = data.timeSeries;
+  const width = 920;
+  const height = 300;
+  const pad = { top: 18, right: 26, bottom: 44, left: 52 };
+  const values = rows.map((row) => row[mode]);
+  const max = Math.max(...values) || 1;
+  const min = Math.min(...values);
+  const x = (index) => pad.left + (index * (width - pad.left - pad.right)) / (rows.length - 1);
+  const y = (value) =>
+    height - pad.bottom - ((value - min) / (max - min || 1)) * (height - pad.top - pad.bottom);
+  const points = values.map((value, index) => `${x(index)},${y(value)}`).join(" ");
+  const area = `${pad.left},${height - pad.bottom} ${points} ${width - pad.right},${
+    height - pad.bottom
+  }`;
+  const grid = [0, 0.25, 0.5, 0.75, 1]
+    .map((ratio) => {
+      const yy = pad.top + ratio * (height - pad.top - pad.bottom);
+      return `<line x1="${pad.left}" y1="${yy}" x2="${width - pad.right}" y2="${yy}" stroke="rgba(18,24,38,.08)" />`;
+    })
+    .join("");
+
+  const dots = values
+    .map(
+      (value, index) =>
+        `<circle cx="${x(index)}" cy="${y(value)}" r="4" fill="#1473e6"><title>${rows[index].week}: ${
+          mode === "cost" ? formatINR(value) : formatNumber(value)
+        }</title></circle>`,
+    )
+    .join("");
+
+  byId("trendChart").innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${mode} by week">
+      <defs>
+        <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#1473e6" stop-opacity=".24" />
+          <stop offset="100%" stop-color="#1473e6" stop-opacity=".02" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="${width}" height="${height}" rx="8" fill="rgba(255,255,255,.42)" />
+      ${grid}
+      <polygon points="${area}" fill="url(#chartFill)" />
+      <polyline points="${points}" fill="none" stroke="#1473e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      ${dots}
+      <text x="${pad.left}" y="${height - 16}" class="axis-label">${rows[0].week}</text>
+      <text x="${width - pad.right - 78}" y="${height - 16}" class="axis-label">${
+        rows[rows.length - 1].week
+      }</text>
+      <text x="${pad.left}" y="16" class="axis-label">${mode === "cost" ? formatINR(max) : formatNumber(max)}</text>
+    </svg>
+  `;
+}
+
+function renderDiagnosis() {
+  const items = [
+    {
+      title: "Budget concentration was too high",
+      body: `The top two campaigns consumed ${data.summary.campaignCostShareTopTwo}% of spend, leaving little room to isolate search intent quality.`,
+    },
+    {
+      title: "Broad match carried too much control risk",
+      body: `Top keyword rows are broad match and duplicate keyword themes alone account for ${formatINR(
+        data.summary.duplicateKeywordCost,
+      )} of displayed keyword spend.`,
+    },
+    {
+      title: "Search terms show competitor and generic leakage",
+      body: `${formatINR(
+        data.summary.competitorSearchCost,
+      )} went to competitor-like queries in the displayed search-term card, all with 0 displayed conversions.`,
+    },
+    {
+      title: "Lead quality is not visible enough",
+      body: "The live lead funnel shows raw leads, but qualified and converted lead stages are blank. That makes raw CPA look better than business CPA.",
+    },
+    {
+      title: "Mobile spend is risky until the website is fixed",
+      body: `Mobile phones used ${data.summary.mobileSpendShare}% of spend. Because the website is not yet optimal for mobile users, exclude or sharply reduce mobile targeting before the next run.`,
+    },
+  ];
+
+  byId("diagnosisList").innerHTML = items
+    .map(
+      (item) => `
+        <div class="diagnosis-item">
+          <strong>${item.title}</strong>
+          <p>${item.body}</p>
+        </div>
+      `,
+    )
+    .join("");
+}
+
+function renderBars(target, rows, labelKey, valueKey, detail) {
+  const max = Math.max(...rows.map((row) => row[valueKey])) || 1;
+  byId(target).innerHTML = rows
+    .map((row) => {
+      const width = Math.max(2, (row[valueKey] / max) * 100);
+      return `
+        <div class="bar-row">
+          <header>
+            <strong title="${row[labelKey]}">${row[labelKey]}</strong>
+            <small>${detail(row)}</small>
+          </header>
+          <span class="bar-value">${formatCompactINR(row[valueKey])}</span>
+          <div class="bar-track" aria-hidden="true">
+            <div class="bar-fill" style="--value:${width}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderSearches(filter = "all") {
+  const rows = data.searches
+    .filter((row) => {
+      if (filter === "competitor") return row.competitorLike;
+      if (filter === "waste") return row.conversions === 0;
+      return true;
+    })
+    .slice(0, 14);
+
+  byId("searchRows").innerHTML = rows
+    .map((row) => {
+      const tag = row.competitorLike
+        ? '<span class="tag tag-red">Competitor-like</span>'
+        : row.conversions === 0
+          ? '<span class="tag tag-amber">No conversion</span>'
+          : '<span class="tag tag-green">Converting</span>';
+      return `
+        <tr>
+          <td>${row.search}</td>
+          <td class="numeric">${formatINR(row.cost)}</td>
+          <td class="numeric">${formatNumber(row.clicks)}</td>
+          <td class="numeric">${formatNumber(row.impressions)}</td>
+          <td>${tag}</td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function renderCriteria() {
+  byId("criteriaList").innerHTML = data.criteria
+    .map(
+      (item) => `
+        <div class="criteria-item">
+          <strong>${item.name}</strong>
+          <p>${item.target}</p>
+          <p><b>Current:</b> ${item.current}</p>
+        </div>
+      `,
+    )
+    .join("");
+}
+
+function renderValidation() {
+  byId("validationList").innerHTML = data.validation
+    .map((item) => {
+      const tagClass = item.status === "Passed" ? "tag-green" : "tag-amber";
+      return `
+        <div class="validation-item">
+          <strong>${item.label}</strong>
+          <span class="tag ${tagClass}">${item.status}</span>
+          <p>${item.detail}</p>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function bindControls() {
+  document.querySelectorAll("[data-chart-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      document
+        .querySelectorAll("[data-chart-mode]")
+        .forEach((control) => control.classList.toggle("is-active", control === button));
+      renderTrend(button.dataset.chartMode);
+    });
+  });
+
+  document.querySelectorAll("[data-search-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      document
+        .querySelectorAll("[data-search-filter]")
+        .forEach((control) => control.classList.toggle("is-active", control === button));
+      renderSearches(button.dataset.searchFilter);
+    });
+  });
+}
+
+function init() {
+  hydrateSummary();
+  renderTrend();
+  renderDiagnosis();
+  renderBars("campaignBars", data.campaigns, "name", "cost", (row) => {
+    const status = row.status === "Paused" ? "Paused" : "Enabled";
+    return `${status} · ${row.share}% of spend · ${formatNumber(row.conversions)} conversions · CPA ${formatINR(row.cpa)}`;
+  });
+  renderBars("deviceBars", data.devices, "device", "cost", (row) => {
+    const cpa = row.cpa ? `CPA ${formatINR(row.cpa)}` : "No conversions";
+    const recommendation =
+      row.device === "Mobile phones" ? " · reduce until mobile site is fixed" : "";
+    return `${row.share}% of spend · ${formatNumber(row.clicks)} clicks · ${cpa}${recommendation}`;
+  });
+  renderSearches();
+  renderCriteria();
+  renderValidation();
+  bindControls();
+}
+
+init();
+
+    </script>
+  </body>
+</html>
